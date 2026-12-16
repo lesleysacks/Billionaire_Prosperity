@@ -3,11 +3,16 @@ const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
 
-const root = path.resolve(__dirname, "..");
+// Pages are checked as built: run `npm run build` before `npm test`.
+const repo = path.resolve(__dirname, "..");
+const root = path.join(repo, "dist");
 const pages = fs.readdirSync(root).filter((name) => name.endsWith(".html"));
-const indexable = ["index.html", "services.html", "wine-tours.html", "fleet.html", "about.html", "contact.html", "faq.html"];
+const indexable = ["index.html", "services.html", "wine-tours.html", "fleet.html", "plan.html", "about.html", "contact.html", "faq.html"];
 
 function read(name) {
+  if (name === "js/main.js") {
+    return ["src/lib/enquiry.mjs", "src/lib/enquiry-form.mjs"].map((f) => fs.readFileSync(path.join(repo, f), "utf8")).join("\n");
+  }
   return fs.readFileSync(path.join(root, name), "utf8");
 }
 
@@ -103,12 +108,12 @@ test("pages self-host fonts, defer JavaScript, and preload local typefaces", () 
     const html = read(page);
     assert.equal(html.includes("fonts.googleapis.com"), false, page);
     assert.equal(html.includes("fonts.gstatic.com"), false, page);
-    assert.match(html, /<script src="js\/main\.js" defer><\/script>/, page);
+    assert.match(html, /<script type="module" src="static\/client-[\w-]+\.js"><\/script>/, page);
     assert.match(html, /rel="preload" href="assets\/fonts\/inter-latin\.woff2"/, page);
   }
   const home = read("index.html");
   assert.match(home, /index_image-800\.jpg 800w/);
-  assert.match(home, /srcset="/);
+  assert.match(home, /srcset="/i);
 });
 
 test("inner pages have breadcrumbs and FAQ links, and images have dimensions", () => {
@@ -118,7 +123,7 @@ test("inner pages have breadcrumbs and FAQ links, and images have dimensions", (
   }
   assert.match(read("index.html"), /href=['"]faq\.html['"]/);
   assert.match(read("wine-tours.html"), /id="custom"/);
-  assert.match(read("wine-tours.html"), /assets\/images\/wine-tours\/custom\.jpg/);
+  assert.match(read("wine-tours.html"), /assets\/images\/wine-tours\/oak-avenue\.jpg/);
   for (const page of indexable) {
     const html = read(page);
     for (const match of html.matchAll(/<img\b[^>]*>/g)) {

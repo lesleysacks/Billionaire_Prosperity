@@ -2,12 +2,17 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 const test = require("node:test");
-const enquiry = require("../js/main.js");
+const enquiry = require("../src/lib/enquiry.mjs");
 
-const root = path.resolve(__dirname, "..");
+// Pages are checked as built: run `npm run build` before `npm test`.
+const repo = path.resolve(__dirname, "..");
+const root = path.join(repo, "dist");
 const pages = fs.readdirSync(root).filter((name) => name.endsWith(".html"));
 
 function read(name) {
+  if (name === "js/main.js") {
+    return ["src/lib/enquiry.mjs", "src/lib/enquiry-form.mjs"].map((f) => fs.readFileSync(path.join(repo, f), "utf8")).join("\n");
+  }
   return fs.readFileSync(path.join(root, name), "utf8");
 }
 

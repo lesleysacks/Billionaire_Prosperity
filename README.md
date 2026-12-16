@@ -1,20 +1,50 @@
 # Billionaire Prosperity — Private Transport & Tours, Cape Winelands
 
-Static marketing and enquiry website for https://billionaireprosperity.co.za (GitHub Pages, `CNAME` in the repo root). Open `index.html`, or upload this folder to any static host. No Node.js, npm, or build step.
+React site, pre-rendered to static HTML for https://billionaireprosperity.co.za (GitHub Pages). Every page is rendered to plain HTML at build time, so search engines and visitors without JavaScript see the full content; React then makes the planner, calendar, reviews, map and gallery interactive.
+
+## Build and run
+
+Needs Node.js 22.
+
+```bash
+npm ci
+npm run build     # writes the finished site to dist/
+npm test          # checks the built site, SEO tags and the form/quote logic
+npm run preview   # build, then serve dist/ locally
+```
+
+Source layout:
+
+- `src/pages/*.jsx` — one component per page; `src/heads/*.html` — each page's `<head>` (titles, descriptions, canonical, Open Graph, JSON-LD)
+- `src/components/` — layout, trip planner and calendar, reviews, Winelands map, gallery lightbox
+- `src/lib/` — enquiry form, quote maths, motion fallback; `src/data/sample.js` — prices, reviews, availability
+- `public/` — copied as-is: `css/`, `assets/`, favicons, `robots.txt`, `sitemap.xml`, `CNAME`
+- `scripts/prerender.mjs` — renders every route into `dist/<page>.html`
+
+## Deploy
+
+`.github/workflows/deploy.yml` builds, tests and publishes `dist/` on every push to `main`. One-time setting: in the repository go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**. Until that is switched, Pages keeps serving the old files from the branch.
+
+## Sample content to replace before going live
+
+`src/data/sample.js` holds made-up prices, reviews, airport-pickup steps, tour inclusions and calendar availability so the layout can be reviewed. While `SAMPLE_MODE` is `true` every one of these shows a visible “Sample” label. Before launch: put in the owner's real prices and real client reviews (with their permission), then set `SAMPLE_MODE = false`. Never publish the sample reviews as real ones, and do not add rating schema for them.
 
 ## Pages
 
 - `index.html` — Home (canonical URL is `https://billionaireprosperity.co.za/`)
 - `services.html`
-- `wine-tours.html`
+- `wine-tours.html` — with an interactive Winelands route map
+- `plan.html` — instant estimate and availability calendar; “Request this booking” prefills the contact form
 - `fleet.html`
 - `about.html`
-- `faq.html` — questions about enquiries, services and travel confirmation
-- `gallery.html` — hidden for now: not linked from nav, footer or sitemap, and marked `noindex`. The file is kept. It may return later for customer reviews and satisfied-client photos, only with permission.
+- `faq.html`
+- `gallery.html` — hidden: not linked from nav, footer or sitemap, and marked `noindex`. It now holds Unsplash stock photos (credits in `docs/IMAGE-CREDITS.md`) and must not be presented as client photos.
 - `contact.html` — enquiry form (posts to Google Apps Script / Google Sheets, with WhatsApp and email as a fallback)
 - `404.html`
 
-Shared files: `css/style.css`, `js/main.js`, `google-apps-script/Code.gs`, `assets/images/`, `assets/fonts/` (self-hosted Inter and Cormorant Garamond), `favicon.svg`, `favicon.ico`, `robots.txt`, `sitemap.xml`.
+## Motion
+
+Page-to-page transitions use cross-document View Transitions (`public/css/motion.css`). Scroll effects (reading progress bar, hero parallax, section and image reveals) use CSS scroll-driven animations with an IntersectionObserver fallback. All motion is switched off for visitors who ask for reduced motion.
 
 ## Search engines
 
@@ -30,7 +60,7 @@ The SEO audit, keyword map, Lighthouse lab scores, Search Console checklist and 
 
 Do not invent these. Unconfirmed fields stay neutral until the business owner supplies them.
 
-In `js/main.js`, the `SITE` object:
+In `src/lib/enquiry.mjs`, the `SITE` object:
 
 - `whatsapp` — `27790235061`, the international form of the published number 079 023 5061. WhatsApp links use `https://wa.me/27790235061`.
 - `email` — `andremoses100.am@gmail.com`, the address already published in the footer. It only builds a `mailto:` link. The page does not send email by itself.
@@ -45,16 +75,13 @@ Still unconfirmed in the HTML:
 
 ## Checks
 
-No install is required. From the repository root:
-
 ```bash
-node --check js/main.js
-node --test tests/*.test.js
+npm run build && npm test
 ```
 
 ## Photos
 
-Save images at the paths shown on each placeholder. The page swaps the placeholder for the photo as soon as the file is there. Reload to see it.
+Images live in `public/assets/images/`. The home hero and fleet photos are the business's own; services, wine tours, about and gallery photos are from Unsplash (see `docs/IMAGE-CREDITS.md`) and can be swapped for real ones at the same paths.
 
 | Path | Used on |
 | --- | --- |
@@ -63,7 +90,7 @@ Save images at the paths shown on each placeholder. The page swaps the placehold
 | `assets/images/brand/logo.png` | Apple touch icon and Organisation schema logo |
 | `assets/images/services/*.jpg` | Service cards and the services page |
 | `assets/images/fleet/*.jpg` | Fleet |
-| `assets/images/wine-tours/*.jpg` | Wine tours (`cape-town-tour-map.jpg` still needed) |
+| `assets/images/wine-tours/*.jpg` | Wine tours |
 | `assets/images/about/*.jpg` | About |
 | `assets/images/gallery/gallery-01.jpg` … `gallery-09.jpg` | Gallery (page is `noindex` until photos are ready) |
 
@@ -106,7 +133,7 @@ The live web app still needs this repo's `google-apps-script/Code.gs` pasted in 
    - Execute as: Me
    - Who has access: Anyone
 5. Authorise the script if prompted (spreadsheet access).
-6. If the `/exec` URL changes, update `SITE.formEndpoint` in `js/main.js`.
+6. If the `/exec` URL changes, update `SITE.formEndpoint` in `src/lib/enquiry.mjs`.
 7. Send one test enquiry from `contact.html`, confirm a `BP-0001`-style ID on screen, and check that it landed in row 2 (the first blank Enquiry ID), not at row 1000.
 8. Optional: **Deploy → Test deployments** uses `/dev` and is only callable while you are signed in, so it is not a substitute for the `/exec` URL.
 
