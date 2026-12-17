@@ -229,7 +229,7 @@ The cloud GUI computer-use agent was unavailable in this environment. Checks wer
 | Header logo vs print files in `assets/logo/` | Business owner | Header keeps the monogram until the owner chooses a file. |
 | Gallery photos / reviews | Business owner | Keep noindex until real, permitted assets exist. |
 | `custom.jpg` subject | Optional | The file is an illustrated Cape Town day, used for “custom destinations”. A real Winelands photo would be a better match. |
-| Apps Script deployment | Already documented in README | Live `/exec` URL must stay in `js/main.js` if it changes. |
+| Apps Script deployment | Already documented in README | Live `/exec` URL must stay in `src/lib/enquiry.mjs` if it changes. |
 | Field LCP on 4G | Engineering, later | Home/wine mobile LCP still above 2.5 s in the lab. |
 | Add FAQs to the header | Optional | FAQs are in the footer, on-page excerpts and sitemap, not the primary nav. |
 
@@ -349,3 +349,7 @@ node --test tests/*.test.js
 33 tests passed (enquiry logic, sheet logic, site integrity, SEO assertions).
 
 Also run: JSON-LD parse, sitemap/robots assertions, Playwright checks for H1, breadcrumbs, `#custom`, empty-form validation, `private-tour` preset, mobile menu, Lighthouse 12 as tabled above.
+
+## December 2026: React rebuild
+
+The site is now built with React and pre-rendered to static HTML (`npm run build` → `dist/`), so every title, description, canonical, Open Graph tag and JSON-LD block above is still in the served HTML. `js/main.js` was replaced by `src/lib/`. A new indexable page, `plan.html` (instant estimate), is in the sitemap. Prices and reviews on the site are clearly labelled samples until the owner supplies real ones; no rating schema is added for them.

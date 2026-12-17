@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const test = require("node:test");
-const enquiry = require("../js/main.js");
+const enquiry = require("../src/lib/enquiry.mjs");
 
 const validFields = {
   name: "Sam Naidoo",
